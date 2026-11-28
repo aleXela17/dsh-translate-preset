@@ -1,66 +1,73 @@
 # dsh-translate-preset
 
-Пресет «Перевод» для DeepSeek Harness. Сессия открывается с persona переводчика:
-он правит `README.ru.md`, подписи в словаре `UI_ru` и связанные с ними файлы,
-код плагина без отдельной просьбы не трогает.
+Agent preset for DeepSeek Harness that runs a session as a translator of plugin
+documentation and interface into Russian.
 
-Пакет — один патч-бандл `cordis.patch.yml`. Кода и сборки в нём нет.
+Русская версия: [README.ru.md](README.ru.md).
 
-## Что появляется в DSH
+## What it does
 
-В списке пресетов новой сессии — «Перевод». Набор плагинов тот же, что у
-standard (инструменты, план-режим, компакция, делегирование), плюс `persona` с
-правилами работы переводчика. Первым шагом пресет требует загрузить скилл
-`dsh-plugin-ru`: там глоссарий, типографика и проверки, без них результат не
-принимается.
+A new session started with the «Перевод» (Translate) preset gets a system
+instruction: work in a DSH plugin repository, translate `README.ru.md`, the
+labels in the `UI_ru` dictionary and the files that go with them, leave the
+plugin code alone unless asked. Before the first edit the agent loads the
+`dsh-plugin-ru` skill, which holds the glossary, the typography rules and the
+checks. The final report lists every label it renamed.
 
-## Что нужно
+The instruction comes from the stock `@deepseek-ai/dsh-persona` plugin, the same
+way the built-in presets get their system prompt. The rest of the preset is the
+standard plugin set: shell, files, search, planning, compaction, subagents, web,
+todo, skills.
 
-- DSH `>= 0.2.0-rc.2`, Node.js 20+;
-- скилл `dsh-plugin-ru` в профиле.
+The package is one file, `cordis.patch.yml`. There is no code and no build step.
 
-## Установка
+## Requirements
 
-Через CLI DSH:
+- DeepSeek Harness 0.2.0-rc.2 or newer;
+- Node.js 20 or newer;
+- the `dsh-plugin-ru` skill in the profile. It is not part of this package.
+
+## Install
+
+From the DSH CLI:
 
 ```bash
-dsh plugin --profile desktop add github:aleXela17/dsh-translate-preset#<sha>
+dsh plugin --profile <profile> add github:aleXela17/dsh-translate-preset#<sha>
 ```
 
-Вручную: в `~/.dsh/profiles/<профиль>/package.json` добавить в `dependencies`
+By hand: add to `dependencies` in `~/.dsh/profiles/<profile>/package.json`
 
 ```json
-"@local/dsh-translate-preset": "github:aleXela17/dsh-translate-preset#<sha>"
+"dsh-translate-preset": "github:aleXela17/dsh-translate-preset#<sha>"
 ```
 
-и это же имя — в `dsh.profile.bundles`, затем обновить зависимости.
+add the same name to `dsh.profile.bundles`, install dependencies, restart DSH.
 
-`<sha>` — хэш коммита, например `54be4a1`. Взять текущий: `git rev-parse HEAD`
-в клоне или со страницы коммитов репозитория.
+`<sha>` is a commit hash, for example `0167e4b`. Take the current one with
+`git rev-parse HEAD` in a clone or from the commit list on GitHub.
 
-После установки перезапустить DSH.
+## Why a commit hash
 
-## Почему коммит, а не ветка
+`main` and tags move. pnpm resolves a git spec without a hash on every install,
+so the same manifest can bring different code tomorrow and rewrite
+`pnpm-lock.yaml`. With a hash you get the same files on any machine and a year
+later, and `pnpm install --frozen-lockfile` changes nothing.
 
-`main` и теги — подвижные ссылки. pnpm разворачивает их при каждой установке
-заново, поэтому завтра по тому же манифесту может приехать другой код, а
-`pnpm-lock.yaml` — переписаться. С sha установка повторяема: одна и та же версия
-на этой машине, на второй и через год, `pnpm install --frozen-lockfile` ничего
-не меняет.
+## If pnpm refuses to install into a running profile
 
-## Если DSH уже запущен
+`pnpm install` recreates `node_modules` and stops with
+`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY` while DSH is running. Stopping it
+is not required:
 
-`pnpm install` в каталоге профиля под работающим хостом падает с
-`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`: pnpm хочет пересоздать
-`node_modules`. Останавливать DSH не обязательно:
+1. update the lockfile only: `pnpm install --lockfile-only` in the profile
+   directory;
+2. download
+   `https://codeload.github.com/aleXela17/dsh-translate-preset/tar.gz/<sha>` and
+   unpack it into `node_modules/dsh-translate-preset`, replacing the previous
+   directory.
 
-1. обновить только lockfile — `pnpm install --lockfile-only`;
-2. скачать `https://codeload.github.com/aleXela17/dsh-translate-preset/tar.gz/<sha>`
-   и распаковать в `node_modules/@local/dsh-translate-preset`, заменив прежний
-   каталог или симлинк.
+Restart DSH after that.
 
-Перезапуск DSH — после этого.
+## License
 
-## Лицензия
-
-MIT, см. [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

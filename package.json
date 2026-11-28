@@ -1,7 +1,7 @@
 {
-  "name": "@local/dsh-translate-preset",
+  "name": "dsh-translate-preset",
   "version": "1.0.0",
-  "description": "Agent preset «Перевод»: русская документация и интерфейс плагинов DSH.",
+  "description": "Agent preset for DeepSeek Harness: Russian translation of plugin documentation and UI.",
   "license": "MIT",
   "author": "aleXela17",
   "type": "module",
@@ -28,6 +28,7 @@
   "files": [
     "cordis.patch.yml",
     "README.md",
+    "README.ru.md",
     "LICENSE"
   ],
   "dsh": {
