@@ -10,9 +10,11 @@ documentation and interface into Russian.
 A new session started with the «Перевод» (Translate) preset gets a system
 instruction: work in a DSH plugin repository, translate `README.ru.md`, the
 labels in the `UI_ru` dictionary and the files that go with them, leave the
-plugin code alone unless asked. Before the first edit the agent loads the
-`dsh-plugin-ru` skill, which holds the glossary, the typography rules and the
-checks. The final report lists every label it renamed.
+plugin code alone unless asked. Before the first edit the agent loads the `dsh-plugin-ru` skill, which holds
+the glossary, the typography rules and the checks. The skill ships inside this
+package (`skills/dsh-plugin-ru`), and the preset adds that directory to the
+session's skill roots, so there is nothing else to install. The final report
+lists every label it renamed.
 
 The instruction comes from the stock `@deepseek-ai/dsh-persona` plugin, the same
 way the built-in presets get their system prompt. The rest of the preset is the
@@ -24,8 +26,10 @@ The package is one file, `cordis.patch.yml`. There is no code and no build step.
 ## Requirements
 
 - DeepSeek Harness 0.2.0-rc.2 or newer;
-- Node.js 20 or newer;
-- the `dsh-plugin-ru` skill in the profile. It is not part of this package.
+- Node.js 20 or newer.
+
+If the profile already has its own `~/.dsh/skills/dsh-plugin-ru`, remove it: the
+copy inside the package wins, and two copies drift apart.
 
 ## Install
 

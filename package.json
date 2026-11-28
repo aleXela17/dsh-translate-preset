@@ -27,6 +27,7 @@
   },
   "files": [
     "cordis.patch.yml",
+    "skills",
     "README.md",
     "README.ru.md",
     "LICENSE"
