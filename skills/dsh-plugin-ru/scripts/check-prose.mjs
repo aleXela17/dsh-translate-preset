@@ -5,8 +5,8 @@
 //   node scripts/check-prose.mjs [репозиторий] [--file FILE]... [--max-chars 600]
 //                                [--max-sentence 280] [--json]
 //
-// Коды: 0 — ошибок нет, 1 — есть ERROR (непарные «…» или прямые кавычки в
-// русском тексте), 2 — ошибка запуска.
+// Коды: 0 — ошибок нет, 1 — есть ERROR (непарные «…», прямые или немецкие
+// кавычки в русском тексте), 2 — ошибка запуска.
 import path from 'node:path';
 import fs from 'node:fs';
 import { readText, createReport, parseArgs, firstExisting } from './lib/ru.mjs';
@@ -94,7 +94,7 @@ const sentencesOf = (t) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-const stats = { blocks: 0, longParagraphs: 0, longSentences: 0, calques: 0, typos: 0, straightQuotes: 0, unbalanced: 0 };
+const stats = { blocks: 0, longParagraphs: 0, longSentences: 0, calques: 0, typos: 0, straightQuotes: 0, germanQuotes: 0, unbalanced: 0 };
 const longParas = [];
 const longSents = [];
 const calqueHits = [];
@@ -157,6 +157,16 @@ for (const file of files) {
         .slice(0, 3)
         .map((h) => h.text)
         .join('; ')}`,
+    );
+  }
+
+  const germanHits = [...docText.matchAll(/„[^„“\n]{0,80}“|„|“/g)].map((m) => m[0]);
+  if (germanHits.length) {
+    stats.germanQuotes += germanHits.length;
+    report.error(
+      `${rel(file)} — немецкие кавычки „…“ в русском тексте: ${germanHits.length}, например ${germanHits
+        .slice(0, 3)
+        .join('; ')}; допустим только стиль «…»`,
     );
   }
 
@@ -227,6 +237,7 @@ const summary = [
   `калек: ${stats.calques}`,
   `типографика: ${stats.typos} замечаний${typoEntries.length ? ` (${typoEntries.map((e) => `${e.rule} — ${e.count}`).join('; ')})` : ''}`,
   `прямых кавычек: ${stats.straightQuotes}`,
+  `немецких кавычек: ${stats.germanQuotes}`,
 ];
 
 const detail = [];
