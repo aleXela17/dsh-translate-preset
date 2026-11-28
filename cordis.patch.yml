@@ -54,9 +54,7 @@
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
-              customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-translate-preset/package.json')), 'skills')
+              customSkillDirs: !!js (() => { const $fs = process.getBuiltinModule('node:fs'); const $p = process.getBuiltinModule('node:path'); const { createRequire } = process.getBuiltinModule('node:module'); const $out = []; const $add = (dir) => { if (dir && $fs.existsSync($p.join(dir, 'dsh-plugin-ru', 'SKILL.md')) && !$out.includes(dir)) $out.push(dir); }; const $base = String(baseUrl); const $req = (spec) => { try { return $p.dirname(createRequire($p.join($base, 'x.js')).resolve(spec)); } catch { return null; } }; $add($p.join($base, 'skills')); $add($p.join($base, 'node_modules', 'dsh-translate-preset', 'skills')); const $own = $req('dsh-translate-preset/package.json'); if ($own) $add($p.join($own, 'skills')); const $stock = $req('@deepseek-ai/dsh-agent-preset/package.json'); if ($stock) $add($p.join($stock, 'skills')); return $out; })()
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: command-goal
